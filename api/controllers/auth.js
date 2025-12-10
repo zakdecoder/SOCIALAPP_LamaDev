@@ -43,7 +43,7 @@ export const login = (req,res)=>{
 
     if(!checkPassword) return res.status(400).json("Wrong password or username!");
 
-    const token =jwt.sign({id:data[0].id}, "secretkey")
+    const token =jwt.sign({id: data[0].id}, "secretkey")
 
     const{password, ...others} = data[0]
 
@@ -64,3 +64,4 @@ export const logout = (req,res)=>{
     .status(200)
     .json("User has been log out");
 }
+
