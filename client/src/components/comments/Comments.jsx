@@ -1,35 +1,55 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import "./comments.scss";
 import { AuthContext } from "../../context/authContext";
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { makeRequest } from "../../axios";
 import moment from "moment";
 
 const Comments = ({postId}) => {
+  const [desc, setDesc] = useState("")
   const { currentUser } = useContext(AuthContext);
   
   const { isLoading, error, data } = useQuery({
     queryKey: ["comments"],
     queryFn: () =>
-      makeRequest.get("/comments?postId" + postId).then((res) => {
+      makeRequest.get("/comments?postId=" + postId).then((res) => {
         return res.data;
       })
   });
 
-  console.log(data)
+  const queryClient = useQueryClient();
+
+  // FIX 1: Updated to React Query v5 syntax (Object structure)
+  const mutation = useMutation({
+    mutationFn: (newComment) => {
+      return makeRequest.post("/comments", newComment);
+    },
+    onSuccess: () => {
+      // FIX 2: In v5, invalidateQueries also takes an object form
+      queryClient.invalidateQueries({ queryKey: ["comments"] });
+    },
+  });
+
+  const handleClick = async (e) => {
+    e.preventDefault();
+    mutation.mutate({ desc, postId });
+    setDesc("")
+  };
 
   return (
     <div className="comments">
       <div className="write">
         <img src={currentUser.profilePic} alt="" />
-        <input type="text" placeholder="write a comment" />
-        <button>Send</button>
+        <input type="text" placeholder="write a comment" 
+        value={desc}
+        onChange={(e)=>setDesc(e.target.value)}/>
+        <button onClick={handleClick}>Send</button>
       </div>
       {isLoading 
       ? "loading"
       : data.map((comment) => (
         <div className="comment">
-          <img src={comment.profilePicture} alt="" />
+          <img src={comment.profilePic} alt="" />
           <div className="info">
             <span>{comment.name}</span>
             <p>{comment.desc}</p>
