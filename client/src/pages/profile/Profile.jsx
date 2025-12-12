@@ -93,7 +93,7 @@ const handleFollow = () =>{
             </a>
           </div>
           <div className="center">
-            <span>Jane Doe</span>
+            <span>{data.name}</span>
             <div className="info">
               <div className="item">
                 <PlaceIcon />
@@ -121,7 +121,7 @@ const handleFollow = () =>{
             <MoreVertIcon />
           </div>
         </div>
-      <Posts/>
+      <Posts userId={userId}/>
       </div></> }
     </div>
   );
