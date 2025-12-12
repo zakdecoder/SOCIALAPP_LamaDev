@@ -20,7 +20,7 @@ const Profile = () => {
   const { currentUser } = useContext(AuthContext);
 
   
-  const userId = parseInt(useLocation().pathname.split("/")[2])
+  const userId = parseInt(useLocation().pathname.split("/")[2]);
 
   const { isLoading, error, data } = useQuery({
     queryKey: ["user", userId],
@@ -30,7 +30,34 @@ const Profile = () => {
       }),
   });
 
-  console.log(typeof(currentUser.id));
+  const { isLoading: rIsLoading, data: relationshipData } = useQuery({
+    queryKey: ["relationship"],
+    queryFn: () =>
+      makeRequest.get("/relationships?followedUserId="+ userId).then((res) => {
+        return res.data;
+      }),
+  });
+
+  //
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: (following) => {
+      if(following) return makeRequest.delete("/relationships?userId="+ userId);
+      return makeRequest.post("/relationships", { userId });
+    },
+    onSuccess: () => {
+
+      queryClient.invalidateQueries({ queryKey: ["relationship"] });
+    },
+  });
+
+//
+const handleFollow = () =>{
+  mutation.mutate(relationshipData.includes(currentUser.id))
+
+}
+
 
   return (
     <div className="profile">
@@ -77,10 +104,16 @@ const Profile = () => {
                 <span>{data.website}</span>
               </div>
             </div>
-            {userId === currentUser.id ? (
+            { rIsLoading ? (
+              "loading"
+            ) :
+            userId === currentUser.id ? (
               <button>update</button>
             ) : (
-              <button>follow</button>
+              <button onClick={handleFollow}>{relationshipData.includes(currentUser.id) 
+                ? "Following"
+                : "Follow" }
+                </button>
             )}
           </div>
           <div className="right">
